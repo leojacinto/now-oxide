@@ -161,12 +161,12 @@ def build_morph_html(fb: str, fr: str, underlay_b64: str, t: float) -> str:
         tag_sz = 28 + (20 - 28) * e
         desc_op = max(0.0, 1.0 - e * 2.2)
         pad_l = 52 + (24 - 52) * e
-        border_w = 8 if i == 0 else 4
+        border_w = 8
         boxes_html.append(f"""
         <div style="
           position:absolute; left:{x:.1f}px; top:{y:.1f}px; width:{w:.1f}px; height:{h:.1f}px;
-          background:#ffffff; border:2px solid #d5d3cd; border-left:{border_w}px solid {col};
-          border-radius:14px; padding:18px 28px 18px {pad_l:.1f}px;
+          background:#ffffff; border:2px solid #d5d3cd; border-right:{border_w}px solid {col};
+          border-radius:14px; padding:18px 36px 18px {pad_l:.1f}px;
           display:flex; flex-direction:column; justify-content:center;
           box-shadow:0 10px 26px rgba(22,25,28,{0.07*(1-e)+0.03:.3f});
           overflow:hidden;
@@ -237,7 +237,7 @@ def build_top_bar_html(fb: str, fr: str, active_step: int) -> str:
         boxes.append(f"""
         <div style="
           position:absolute; left:{x}px; top:{y}px; width:{w}px; height:{h}px;
-          background:{bg}; border:2px solid {b_col}; border-left:8px solid {b_col if is_active else col};
+          background:{bg}; border:2px solid {b_col}; border-right:8px solid {b_col if is_active else col};
           border-radius:12px; padding:14px 22px;
           display:flex; flex-direction:column; justify-content:center;
           opacity:{1.0 if is_active else 0.72};
@@ -432,7 +432,7 @@ def build_outro_html(fb: str, fr: str, logo_b64: str) -> str:
   }}
   .stats .dot {{ color: #62D84E; margin: 0 22px; }}
   .cta {{
-    background: #032D42; color: #ffffff; border-left: 10px solid #62D84E;
+    background: #032D42; color: #ffffff; border-bottom: 10px solid #62D84E;
     border-radius: 14px; padding: 34px 68px; text-align: center; z-index: 2;
     box-shadow: 0 18px 36px rgba(3, 45, 66, 0.18);
   }}
