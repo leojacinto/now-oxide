@@ -1,0 +1,13 @@
+{
+  "name": "NowOxide: Monte Carlo Change & SLA Impact Analysis",
+  "projectId": "x_snc_lf_nowoxide",
+  "basename": "nowoxide",
+  "landing": "/home",
+  "srcDir": "src/lux",
+  "development": {
+    "token": ""
+  },
+  "build": {
+    "exclude": ["**/*.test.js", "**/test/**", "promo/**", "archive/**", "screenshots/**", "rust/target/**"]
+  }
+}

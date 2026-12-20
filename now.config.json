@@ -1,0 +1,13 @@
+{
+  "scope": "x_snc_lf_nowoxide",
+  "scopeId": "9a4f8c21e73b4d09b61c5a82f04e71c3",
+  "name": "NowOxide: Monte Carlo Change & SLA Impact Analysis",
+  "metadataDir": "src/plugin-xmls",
+  "appOutputDir": "dist-metadata/app",
+  "packageSourceCodeOnInstance": true,
+  "licensing": {
+    "enforceLicense": "none"
+  },
+  "description": "Monte Carlo Change & SLA Impact Analysis running compiled Rust/WASM natively inside ServiceNow Karuna V8 SSR and browser.",
+  "ideCreated": "IDE"
+}

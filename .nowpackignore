@@ -1,0 +1,9 @@
+promo/
+archive/
+screenshots/
+rust/target/
+rust/pkg/
+rust/pkg-mc/
+.env
+*.pem
+*.jks
