@@ -52,6 +52,16 @@ def js_safe_json(obj: object) -> str:
 def main() -> None:
     shots_map = {k: png_to_webp_data_uri(p) for k, p in SHOTS}
     rust_svg_text = RUST_SVG_PATH.read_text(encoding="utf-8")
+    # Optimize for locked 60fps GPU compositing:
+    # 1) Strip per-frame CPU <feTurbulence> filter on animated group
+    # 2) Match the 1.50s smooth reveal cadence of the 60fps promo video
+    # 3) Promote animated shards/dust/sheen to GPU layers with will-change
+    rust_svg_text = rust_svg_text.replace(' filter="url(#oxide-grain)"', '')
+    rust_svg_text = rust_svg_text.replace('--dur: 1.00s;', '--dur: 1.50s;')
+    rust_svg_text = rust_svg_text.replace(
+        '.dust {',
+        '.vtile, .dust, .sheen-bar { will-change: transform, opacity; }\n    .dust {',
+    )
     rust_svg_b64 = base64.b64encode(rust_svg_text.encode("utf-8")).decode("ascii")
     rust_svg_uri = "data:image/svg+xml;base64," + rust_svg_b64
 
