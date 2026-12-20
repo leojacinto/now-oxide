@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import re
 from pathlib import Path
 from PIL import Image
 
@@ -50,10 +51,61 @@ def js_safe_json(obj: object) -> str:
 
 def main() -> None:
     shots_map = {k: png_to_webp_data_uri(p) for k, p in SHOTS}
-    rust_svg_b64 = base64.b64encode(RUST_SVG_PATH.read_bytes()).decode("ascii")
+    rust_svg_text = RUST_SVG_PATH.read_text(encoding="utf-8")
+    rust_svg_b64 = base64.b64encode(rust_svg_text.encode("utf-8")).decode("ascii")
     rust_svg_uri = "data:image/svg+xml;base64," + rust_svg_b64
 
+    # Delayed copy (+0.65s on every animation delay) so the rust crust fades in solid
+    # before cracking and falling away on each 5-second loop.
+    rust_loop_text = re.sub(
+        r"cubic-bezier\([^)]+\)\s+calc\(var\(--dur\)\s*\*\s*([0-9.]+)\)",
+        lambda m: f"cubic-bezier(0.55, 0.03, 0.85, 0.24) calc(var(--dur) * {m.group(1)} + 0.65s)",
+        rust_svg_text,
+    )
+    rust_loop_text = rust_loop_text.replace(
+        "ease-out calc(var(--dur) * 0.64) forwards",
+        "ease-out calc(var(--dur) * 0.64 + 0.65s) forwards",
+    )
+    rust_loop_uri = "data:image/svg+xml;base64," + base64.b64encode(rust_loop_text.encode("utf-8")).decode("ascii")
+
+    # Clean static Wasabi green ServiceNow mark on exact same viewBox (sits behind rust layer for zero-flash loops)
+    clean_logo_svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="800" height="840">'
+        '<path d="M102.59,6.26C98.5,6.24 95.11,9.59 95.08,13.69C95.06,15.86 95.97,17.83 97.43,19.21'
+        'C97.96,19.71 98.78,19.76 99.36,19.31C100.21,18.65 101.3,18.25 102.56,18.25'
+        'C103.81,18.25 104.91,18.65 105.76,19.31C106.34,19.76 107.16,19.7 107.7,19.2'
+        'C109.14,17.83 110.03,15.9 110.03,13.76C110.01,9.63 106.69,6.28 102.59,6.26'
+        'M102.54,17.5C100.32,17.5 98.81,15.83 98.81,13.77C98.81,11.7 100.33,10.01 102.54,10.01'
+        'C104.76,10.01 106.27,11.71 106.27,13.77C106.28,15.83 104.76,17.5 102.54,17.5" '
+        'transform="matrix(14.800,0,0,14.800,-1317.814,-50.548)" fill="#62D84E" /></svg>'
+    )
+    clean_logo_uri = "data:image/svg+xml;base64," + base64.b64encode(clean_logo_svg.encode("utf-8")).decode("ascii")
+
     shots_json = js_safe_json(shots_map)
+
+    nav_icons = {
+        "home": '<path fill="currentColor" d="M10 1.9 2 8v10h6v-6h4v6h6V8z"/>',
+        "spark": '<path fill="currentColor" d="M10 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',
+        "list": '<path fill="currentColor" d="M3 5h14v2H3zM3 9h14v2H3zM3 13h14v2H3z"/>',
+        "layers": '<path fill="currentColor" d="M10 2 2 6l8 4 8-4-8-4zm-8 7.5 8 4 8-4v2.1l-8 4-8-4V9.5zm0 4 8 4 8-4v2.1l-8 4-8-4v-2.1z"/>',
+        "data": '<path fill="currentColor" d="M3 3h2v14H3zM7.5 8h2v9h-2zM12 5h2v12h-2zM16.5 10h2v7h-2z"/>',
+        "link": '<path fill="currentColor" d="M8 11a3 3 0 0 1 0-4l2-2a3 3 0 0 1 4 4l-1 1-1-1 1-1a1.5 1.5 0 0 0-2-2l-2 2a1.5 1.5 0 0 0 0 2zm4-2a3 3 0 0 1 0 4l-2 2a3 3 0 0 1-4-4l1-1 1 1-1 1a1.5 1.5 0 0 0 2 2l2-2a1.5 1.5 0 0 0 0-2z"/>',
+    }
+    nav_items = [
+        ("#overview", "home", "Overview", True),
+        ("#why-rust", "spark", "Why Rust/WASM Here", False),
+        ("#walkthrough", "list", "Live App Walkthrough", False),
+        ("#architecture", "layers", "How It Is Built", False),
+        ("#benchmarks", "data", "Verified Benchmarks", False),
+        ("#run-locally", "link", "Clone and Deploy", False),
+    ]
+    nav_html = "".join(
+        f'<a class="guide-nav-item{" active" if is_act else ""}" href="{href}">'
+        f'<span class="ico"><svg class="nav-svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">{nav_icons[ico]}</svg></span>'
+        f'<span class="lbl">{label}</span></a>'
+        for href, ico, label, is_act in nav_items
+    )
+    nav_json = js_safe_json(nav_html)
 
     hero_sub_html = (
         'A standalone ServiceNow Lux (AIUX) and Fluent application that runs '
@@ -63,8 +115,9 @@ def main() -> None:
     )
 
     guide_foot_html = (
-        'Community Experiment &#8226; Scope: <code>x_snc_lf_nowoxide</code> &#8226; '
-        'Built with Rust, wasm-pack, ServiceNow Fluent, and Lux (AIUX).'
+        'Community Experiment &#8226; Prepared by '
+        '<a href="https://www.linkedin.com/in/leojmfrancia/" target="_blank" rel="noopener noreferrer">Leo Francia</a>, '
+        'not an official ServiceNow guide.'
     )
 
     guide_body_html = """
@@ -218,50 +271,51 @@ npm run build &amp;&amp; npm run deploy</code></pre></div>
 *{{box-sizing:border-box;}}
 html{{scroll-behavior:smooth;}}
 body{{margin:0;background:var(--bg);color:var(--ink);font-family:"ServiceNow Sans",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.62;}}
-.guide-top{{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:var(--bg);border-bottom:1px solid var(--line);z-index:5;}}
+.guide-top{{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:var(--bg);z-index:5;}}
 .guide-top-left{{display:flex;align-items:center;gap:12px;}}
-.guide-brand{{font-size:15px;font-weight:700;color:var(--navy);}}
+.guide-brand{{font-size:15px;font-weight:600;color:var(--ink);}}
 .guide-menu{{display:none;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--ink);}}
-.guide-repo-link{{font-size:13.5px;font-weight:600;color:var(--navy);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:6px;}}
-.guide-repo-link:hover{{background:#f7f7f5;}}
-.guide-side{{position:fixed;top:56px;left:0;bottom:0;width:280px;background:var(--nav);border-right:1px solid var(--line);padding:16px 10px 32px;overflow-y:auto;}}
-.guide-nav-item{{display:block;padding:8px 12px;margin-bottom:4px;border-radius:6px;color:var(--ink2);font-size:14px;font-weight:500;text-decoration:none;}}
-.guide-nav-item:hover{{background:#e8e7e3;color:var(--ink);}}
-.guide-nav-item.active{{background:var(--active);color:var(--ink);font-weight:700;}}
+.guide-repo-link{{font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;background:transparent;padding:6px 12px;border-radius:8px;}}
+.guide-repo-link:hover{{background:#e3e2de;}}
+.guide-side{{position:fixed;top:56px;left:0;bottom:0;width:280px;background:var(--nav);padding:12px 8px 32px;overflow-y:auto;}}
+.guide-nav-item{{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:8px 10px;margin-bottom:6px;border-radius:8px;color:var(--ink);font-size:14px;font-weight:400;text-decoration:none;}}
+.guide-nav-item:hover{{background:#e8e7e3;}}
+.guide-nav-item.active{{background:var(--active);color:var(--ink);font-weight:600;}}
+.guide-nav-item .ico{{display:inline-flex;width:20px;height:20px;flex:none;color:var(--ink);}}
+.guide-nav-item .nav-svg{{display:block;}}
+.guide-nav-item .lbl{{flex:1;min-width:0;line-height:1.35;}}
 main{{margin-left:280px;padding:88px 40px 80px;}}
-.guide-wrap{{max-width:840px;margin:0 auto;}}
-.hero{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px 32px;margin-bottom:28px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;}}
-.hero-mark{{width:168px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;}}
-.hero-mark img{{width:158px;height:166px;display:block;}}
-.replay-btn{{font-family:inherit;font-size:12px;font-weight:600;color:var(--navy);background:#f4f3f0;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer;}}
-.replay-btn:hover{{background:#e8e7e3;}}
+.guide-wrap{{max-width:830px;margin:0 auto;}}
+.hero{{padding:8px 0 24px;margin-bottom:20px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;}}
+.hero-mark{{position:relative;width:158px;height:166px;flex:none;}}
+.hero-mark img{{position:absolute;inset:0;width:158px;height:166px;display:block;}}
 .hero-copy{{flex:1;min-width:260px;}}
 .eyebrow{{font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}}
-.guide-title{{font-size:36px;line-height:1.15;margin:0 0 10px;letter-spacing:-0.5px;color:var(--navy);}}
-.guide-sub{{color:var(--ink2);font-size:16.5px;margin:0 0 16px;}}
+.guide-title{{font-size:38px;line-height:1.15;margin:0 0 10px;letter-spacing:-0.5px;color:var(--navy);}}
+.guide-sub{{color:var(--ink2);font-size:17px;margin:0 0 16px;}}
 .hero-stats{{display:flex;flex-wrap:wrap;gap:18px;font-size:13.5px;font-weight:600;color:var(--navy);}}
 .guide-body h2{{font-size:26px;line-height:1.25;margin:48px 0 12px;letter-spacing:-0.3px;color:var(--navy);scroll-margin-top:76px;}}
 .guide-body h3{{font-size:19px;margin:28px 0 8px;color:var(--ink);scroll-margin-top:76px;}}
 .guide-body p{{margin:0 0 14px;}}
-.guide-body a{{color:#0b5cad;}}
+.guide-body a,.guide-foot a{{color:#0b5cad;}}
 .guide-body code{{background:#e3e2de;border-radius:4px;padding:1px 5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.88em;}}
-.guide-body pre{{background:var(--dark);color:#e8eef0;border-radius:10px;padding:16px 18px;overflow-x:auto;line-height:1.5;margin:0;padding-top:38px;}}
+.guide-body pre{{background:var(--dark);color:#e8eef0;border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.5;margin:0;padding-top:38px;}}
 .guide-body pre code{{background:transparent;padding:0;color:inherit;font-size:13.5px;}}
 .pre-wrap{{position:relative;margin:14px 0 18px;}}
-.copy-btn{{position:absolute;top:8px;right:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#e8eef0;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:5px;cursor:pointer;}}
+.copy-btn{{position:absolute;top:8px;right:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#e8eef0;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;cursor:pointer;}}
 .copy-btn:hover{{background:rgba(255,255,255,.2);}}
-.note{{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 18px;margin:18px 0;}}
+.note{{background:var(--card);border-left:4px solid #16191c;border-radius:0 8px 8px 0;padding:12px 16px;margin:18px 0;}}
 .note p{{margin:0;}}
-figure.shot{{margin:16px 0 24px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(11,20,23,.06);}}
+figure.shot{{margin:16px 0 24px;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(11,20,23,.06);}}
 figure.shot img{{display:block;width:100%;height:auto;cursor:zoom-in;}}
-figure.shot figcaption{{padding:10px 14px;font-size:13.5px;color:var(--ink2);background:#f7f7f5;border-top:1px solid var(--line);}}
+figure.shot figcaption{{padding:10px 14px;font-size:13.5px;color:var(--ink2);background:#f7f7f5;}}
 .tablewrap{{overflow-x:auto;margin:16px 0 22px;}}
-table{{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14.5px;}}
+table{{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px;overflow:hidden;font-size:14.5px;}}
 th,td{{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}}
-th{{background:#e3e2de;font-weight:700;color:var(--navy);}}
+th{{background:#e3e2de;font-weight:600;color:var(--ink);}}
 ul,ol{{padding-left:24px;margin:0 0 16px;}}
 li{{margin:6px 0;}}
-.guide-foot{{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink3);font-size:13.5px;}}
+.guide-foot{{margin-top:64px;color:var(--ink3);font-size:13px;}}
 .lab-zoom{{position:fixed;inset:0;background:rgba(11,20,23,.88);display:flex;align-items:center;justify-content:center;z-index:20;cursor:zoom-out;}}
 .lab-zoom img{{max-width:94vw;max-height:94vh;border-radius:8px;}}
 @media (max-width:900px){{
@@ -282,21 +336,14 @@ li{{margin:6px 0;}}
   <a class="guide-repo-link" href="https://github.com/leojacinto/now-oxide" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
 </header>
 
-<nav class="guide-side" id="sideNav" aria-label="Guide sections">
-  <a class="guide-nav-item active" href="#overview">1. Overview</a>
-  <a class="guide-nav-item" href="#why-rust">2. Why Rust/WASM Here</a>
-  <a class="guide-nav-item" href="#walkthrough">3. Live App Walkthrough</a>
-  <a class="guide-nav-item" href="#architecture">4. How It Is Built</a>
-  <a class="guide-nav-item" href="#benchmarks">5. Verified Benchmarks</a>
-  <a class="guide-nav-item" href="#run-locally">6. Clone and Deploy</a>
-</nav>
+<nav class="guide-side" id="sideNav" aria-label="Guide sections"></nav>
 
 <main>
   <div class="guide-wrap">
     <section class="hero" id="overview">
       <div class="hero-mark">
+        <img src="{clean_logo_uri}" alt="" aria-hidden="true" />
         <img id="rustLogoImg" src="{rust_svg_uri}" alt="ServiceNow logo shedding oxidized rust" />
-        <button type="button" class="replay-btn" id="replayLogo">Replay rust reveal</button>
       </div>
       <div class="hero-copy">
         <div class="eyebrow">Community Experiment</div>
@@ -319,11 +366,14 @@ li{{margin:6px 0;}}
 <script>
 (function () {{
   var SHOTS = {shots_json};
-  var RUST_SVG = "{rust_svg_uri}";
+  var RUST_LOOP_SVG = "{rust_loop_uri}";
+  var NAV_HTML = {nav_json};
   var HERO_SUB_HTML = {hero_sub_json};
   var GUIDE_BODY_HTML = {guide_body_json};
   var GUIDE_FOOT_HTML = {guide_foot_json};
 
+  var sideNavEl = document.getElementById('sideNav');
+  if (sideNavEl) sideNavEl.innerHTML = NAV_HTML;
   var heroSubEl = document.getElementById('heroSub');
   if (heroSubEl) heroSubEl.innerHTML = HERO_SUB_HTML;
   var bodyEl = document.getElementById('guideBody');
@@ -336,14 +386,30 @@ li{{margin:6px 0;}}
     if (SHOTS[k]) img.src = SHOTS[k];
   }});
 
-  var replayBtn = document.getElementById('replayLogo');
+  // Auto-looping rust reveal: rust falls on load, holds clean green logo for 5s,
+  // then softly fades rusted crust back in and sheds it again every 5s.
   var logoImg = document.getElementById('rustLogoImg');
-  if (replayBtn) {{
-    if (logoImg) {{
-      replayBtn.addEventListener('click', function () {{
+  var reduceMotion = false;
+  if (window.matchMedia) {{
+    reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }}
+  if (logoImg) {{
+    if (reduceMotion) {{
+      logoImg.style.display = 'none';
+    }} else {{
+      function cycleRustReveal() {{
+        logoImg.style.transition = 'none';
+        logoImg.style.opacity = '0';
         logoImg.src = '';
-        setTimeout(function () {{ logoImg.src = RUST_SVG; }}, 20);
-      }});
+        setTimeout(function () {{
+          logoImg.src = RUST_LOOP_SVG;
+          setTimeout(function () {{
+            logoImg.style.transition = 'opacity 0.55s ease-in-out';
+            logoImg.style.opacity = '1';
+          }}, 40);
+        }}, 40);
+      }}
+      setInterval(cycleRustReveal, 6650);
     }}
   }}
 
