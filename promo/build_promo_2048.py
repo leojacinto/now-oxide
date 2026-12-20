@@ -55,7 +55,7 @@ CARD_TEXT = {
     "1a": (
         "LIVE ON SERVICENOW LUX",
         "Monte Carlo Change & SLA Impact Analysis",
-        "Runs 2,000 trials in 6 ms inside Karuna V8 SSR + 10,000 live in browser",
+        "Runs 2,000 trials in 6 ms inside Lux V8 SSR + 10,000 live in browser",
     ),
     "1b": (
         "INSTANT CAB WHAT-IF",
@@ -78,7 +78,7 @@ CARD_TEXT = {
         "Zero external servers, zero MID server, zero external .wasm hosting",
     ),
     "2c": (
-        "SERVICENOW KARUNA V8 SSR",
+        "SERVICENOW LUX V8 SSR",
         "Compiled Rust Executes on the Server Too",
         "Lux static async loader() instantiates WASM in 3 ms before HTML ships",
     ),

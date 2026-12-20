@@ -127,7 +127,7 @@ def build_rust_intro_html(fb: str, fr: str, rust_svg_text: str) -> str:
   <div class="eyebrow">COMMUNITY EXPERIMENT</div>
   <div class="title">NowOxide: Rust/WASM Inside ServiceNow</div>
   <div class="sub">
-    Monte Carlo Change &amp; SLA Impact<span class="dot">&bull;</span>Runs in Karuna V8 SSR<span class="dot">&bull;</span>Zero External Server
+    Monte Carlo Change &amp; SLA Impact<span class="dot">&bull;</span>Runs in Lux<span class="dot">&bull;</span>Zero External Server
   </div>
 </body>
 </html>"""
@@ -135,7 +135,7 @@ def build_rust_intro_html(fb: str, fr: str, rust_svg_text: str) -> str:
 
 STEPS = [
     ("01", "WHAT WAS BUILT", "Live Monte Carlo in Lux", "50,000 weekend trials on live INCs & CHGs in 45.9 ms (5.6x boost)", "#1f8f77"),
-    ("02", "HOW IT WORKS", "Rust Core to 125 KB WASM", "Pure Rust compiled with wasm-pack, inlined into Karuna V8 SSR", "#c2410c"),
+    ("02", "HOW IT WORKS", "Rust Core to 125 KB WASM", "Pure Rust compiled with wasm-pack, inlined into Lux SSR", "#c2410c"),
     ("03", "ONE SCOPED APP", "Fluent + now-sdk install", "Tables, ACLs, Lux UI & WASM shipped as x_snc_lf_nowoxide", "#032D42"),
 ]
 
@@ -300,7 +300,7 @@ CODE_CARDS = [
 <span class="cm"># 2. Inline 125.2 KB .wasm into a Lux ESM module (zero external fetch)</span>
 <span class="fn">node</span> scripts/inline-wasm.mjs
 
-<span class="cm">// Generated synchronous initializer (works in Karuna V8 SSR + Browser)</span>
+<span class="cm">// Generated synchronous initializer (works in Lux V8 SSR + Browser)</span>
 <span class="kw">export function</span> <span class="fn">ensureWasmReadySync</span>() {
   <span class="kw">const</span> bytes = <span class="fn">decodeBase64</span>(WASM_BASE64);
   <span class="kw">const</span> mod = <span class="kw">new</span> WebAssembly.<span class="fn">Module</span>(bytes);
@@ -311,7 +311,7 @@ CODE_CARDS = [
     (
         "06_code_karuna_ssr.png",
         "src/lux/pages/home/page.js",
-        "Run Rust Server-Side Inside ServiceNow Karuna V8",
+        "Run Rust Server-Side Inside ServiceNow Lux",
         """<span class="cm">// Executes on the ServiceNow server BEFORE HTML reaches the browser</span>
 <span class="kw">static async</span> <span class="fn">loader</span>(ctx) {
   <span class="kw">const</span> ssrTelemetry = <span class="fn">runSsrMonteCarloProbe</span>(<span class="num">2000</span>, isServer);
