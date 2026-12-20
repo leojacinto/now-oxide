@@ -160,23 +160,24 @@ def build_morph_html(fb: str, fr: str, underlay_b64: str, t: float) -> str:
         title_sz = 56 + (30 - 56) * e
         tag_sz = 28 + (20 - 28) * e
         desc_op = max(0.0, 1.0 - e * 2.2)
-        pad_l = 52 + (24 - 52) * e
-        pad_r = 56 + (36 - 56) * e
-        bar_w = 10 + (8 - 10) * e
-        bar_inset_x = 24 + (16 - 24) * e
-        bar_inset_y = 26 + (18 - 26) * e
+        pad_l = 64 + (38 - 64) * e
+        pad_r = 42 + (18 - 42) * e
+        rad = 34 + (20 - 34) * e
+        bar_w = 13 + (8 - 13) * e
+        bar_inset_x = 28 + (16 - 28) * e
+        bar_inset_y = 34 + (18 - 34) * e
         boxes_html.append(f"""
         <div style="
           position:absolute; left:{x:.1f}px; top:{y:.1f}px; width:{w:.1f}px; height:{h:.1f}px;
-          background:#ffffff; border:2px solid #d5d3cd;
-          border-radius:14px; padding:18px {pad_r:.1f}px 18px {pad_l:.1f}px;
+          background:#ffffff; border:3px solid #d5d4cf;
+          border-radius:{rad:.1f}px; padding:18px {pad_r:.1f}px 18px {pad_l:.1f}px;
           display:flex; flex-direction:column; justify-content:center;
-          box-shadow:0 10px 26px rgba(22,25,28,{0.07*(1-e)+0.03:.3f});
+          box-shadow:0 18px 42px rgba(22,25,28,0.09);
           overflow:hidden;
         ">
           <div style="
-            position:absolute; right:{bar_inset_x:.1f}px; top:{bar_inset_y:.1f}px; bottom:{bar_inset_y:.1f}px;
-            width:{bar_w:.1f}px; border-radius:999px; background:{col};
+            position:absolute; left:{bar_inset_x:.1f}px; top:{bar_inset_y:.1f}px; bottom:{bar_inset_y:.1f}px;
+            width:{bar_w:.1f}px; border-radius:6px; background:{col};
           "></div>
           <div style="font-family:'SNBold'; font-size:{tag_sz:.1f}px; letter-spacing:2px; color:{col}; margin-bottom:{6*(1-e)+2:.1f}px;">
             ACT {num} &bull; {tag}
@@ -237,22 +238,24 @@ def build_top_bar_html(fb: str, fr: str, active_step: int) -> str:
         step_num = i + 1
         x, y, w, h = h_rects[i]
         is_active = (step_num == active_step)
-        bg = "#032D42" if is_active else "#ffffff"
-        t_col = "#62D84E" if is_active else "#788088"
-        m_col = "#ffffff" if is_active else "#475569"
-        b_col = "#62D84E" if is_active else "#d5d3cd"
-        bar_col = "#62D84E" if is_active else col
+        bg = "#032d42" if is_active else "#e8e7e3"
+        t_col = "#62d84e" if is_active else "#788088"
+        m_col = "#ffffff" if is_active else "#55595c"
+        b_style = "3px solid #1f8f77" if is_active else "2px solid #d5d4cf"
+        shadow = "0 10px 26px rgba(3,45,66,0.22)" if is_active else "none"
+        bar_col = "#62d84e" if is_active else "#b5b8b4"
         boxes.append(f"""
         <div style="
           position:absolute; left:{x}px; top:{y}px; width:{w}px; height:{h}px;
-          background:{bg}; border:2px solid {b_col};
-          border-radius:12px; padding:14px 38px 14px 22px;
+          background:{bg}; border:{b_style};
+          border-radius:20px; padding:14px 18px 14px 38px;
           display:flex; flex-direction:column; justify-content:center;
-          opacity:{1.0 if is_active else 0.72};
+          box-shadow:{shadow};
+          opacity:{1.0 if is_active else 0.62};
         ">
           <div style="
-            position:absolute; right:16px; top:18px; bottom:18px;
-            width:8px; border-radius:999px; background:{bar_col};
+            position:absolute; left:16px; top:18px; bottom:18px;
+            width:8px; border-radius:6px; background:{bar_col};
           "></div>
           <div style="font-family:'SNBold'; font-size:20px; letter-spacing:2px; color:{t_col}; margin-bottom:4px;">
             ACT {num} &bull; {tag}
@@ -263,7 +266,7 @@ def build_top_bar_html(fb: str, fr: str, active_step: int) -> str:
         </div>""")
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8" />
-<style>{font_css(fb, fr)} * {{ box-sizing:border-box; margin:0; padding:0; }} html,body {{ width:2048px; height:{TOP_BAR_H}px; background:#edecea; border-bottom:2px solid #d5d3cd; position:relative; overflow:hidden; }}</style>
+<style>{font_css(fb, fr)} * {{ box-sizing:border-box; margin:0; padding:0; }} html,body {{ width:2048px; height:{TOP_BAR_H}px; background:linear-gradient(180deg, #f3f2ef 0%, #edecea 100%); border-bottom:3px solid #1f8f77; box-shadow:0 8px 24px rgba(22,25,28,0.10); position:relative; overflow:hidden; }}</style>
 </head><body>{''.join(boxes)}</body></html>"""
 
 
@@ -354,7 +357,9 @@ def build_code_card_html(fb: str, fr: str, filepath: str, heading: str, code_htm
   html, body {{
     width: 2048px; height: {SIZE - TOP_BAR_H}px; overflow: hidden;
     background: #edecea; font-family: 'SNReg', sans-serif;
-    padding: 72px 96px 340px;
+  }}
+  body {{
+    padding: 84px 96px 340px;
     display: flex; flex-direction: column; justify-content: flex-start;
   }}
   .top-head {{
@@ -445,13 +450,13 @@ def build_outro_html(fb: str, fr: str, logo_b64: str) -> str:
   .stats .dot {{ color: #62D84E; margin: 0 22px; }}
   .cta {{
     position: relative;
-    background: #032D42; color: #ffffff; border: 2px solid rgba(98, 216, 78, 0.35);
-    border-radius: 16px; padding: 34px 72px 46px; text-align: center; z-index: 2;
-    box-shadow: 0 18px 36px rgba(3, 45, 66, 0.18);
+    background: #032d42; color: #ffffff; border: 3px solid #1f8f77;
+    border-radius: 24px; padding: 34px 72px 48px; text-align: center; z-index: 2;
+    box-shadow: 0 10px 26px rgba(3, 45, 66, 0.22);
   }}
   .cta-bar {{
     position: absolute; left: 36px; right: 36px; bottom: 16px;
-    height: 9px; border-radius: 999px; background: #62D84E;
+    height: 9px; border-radius: 6px; background: #62d84e;
   }}
   .cta-main {{
     font-family: 'SNBold'; font-size: 62px; color: #ffffff; letter-spacing: -0.5px;
