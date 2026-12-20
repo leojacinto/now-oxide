@@ -53,37 +53,37 @@ TIMELINE = [
 
 CARD_TEXT = {
     "1a": (
-        "ACT 01  •  LIVE ON SERVICENOW LUX",
+        "LIVE ON SERVICENOW LUX",
         "Monte Carlo Change & SLA Impact Analysis",
         "Runs 2,000 trials in 6 ms inside Karuna V8 SSR + 10,000 live in browser",
     ),
     "1b": (
-        "ACT 01  •  INSTANT CAB WHAT-IF",
+        "INSTANT CAB WHAT-IF",
         "Approve or Defer Real Change Requests Live",
         "Deterministic P50 / P95 / P99 SLA breach odds with zero LLM guesswork",
     ),
     "1c": (
-        "ACT 01  •  50,000-TRIAL BENCHMARK",
+        "50,000-TRIAL BENCHMARK",
         "JS Runs the UI, WASM Accelerates the Math",
         "45.9 ms in WASM vs 304.4 ms in pure JS (5.6x boost, exact checksum match)",
     ),
     "2a": (
-        "ACT 02  •  SHARED RUST CORE",
+        "SHARED RUST CORE",
         "Tight Integer & Float Monte Carlo Loop",
         "Hoists log thresholds out of the hot loop for clean, auditable speed",
     ),
     "2b": (
-        "ACT 02  •  WASM-PACK + INLINE BUNDLE",
+        "WASM-PACK + INLINE BUNDLE",
         "125 KB Binary Packed Straight Into Lux",
         "Zero external servers, zero MID server, zero external .wasm hosting",
     ),
     "2c": (
-        "ACT 02  •  SERVICENOW KARUNA V8 SSR",
+        "SERVICENOW KARUNA V8 SSR",
         "Compiled Rust Executes on the Server Too",
         "Lux static async loader() instantiates WASM in 3 ms before HTML ships",
     ),
     "3a": (
-        "ACT 03  •  FLUENT + NOW-SDK DEPLOY",
+        "FLUENT + NOW-SDK DEPLOY",
         "One Scoped App Reading Real ITSM Tables",
         "Scoped tables, ACLs, Lux UI & Rust/WASM deployed via now-sdk install",
     ),

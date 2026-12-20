@@ -180,7 +180,7 @@ def build_morph_html(fb: str, fr: str, underlay_b64: str, t: float) -> str:
             width:{bar_w:.1f}px; border-radius:6px; background:{col};
           "></div>
           <div style="font-family:'SNBold'; font-size:{tag_sz:.1f}px; letter-spacing:2px; color:{col}; margin-bottom:{6*(1-e)+2:.1f}px;">
-            ACT {num} &bull; {tag}
+            {tag}
           </div>
           <div style="font-family:'SNBold'; font-size:{title_sz:.1f}px; color:#032D42; line-height:1.15; white-space:nowrap;">
             {title}
@@ -258,7 +258,7 @@ def build_top_bar_html(fb: str, fr: str, active_step: int) -> str:
             width:8px; border-radius:6px; background:{bar_col};
           "></div>
           <div style="font-family:'SNBold'; font-size:20px; letter-spacing:2px; color:{t_col}; margin-bottom:4px;">
-            ACT {num} &bull; {tag}
+            {tag}
           </div>
           <div style="font-family:'SNBold'; font-size:30px; color:{m_col}; white-space:nowrap;">
             {title}
