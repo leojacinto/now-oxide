@@ -161,16 +161,23 @@ def build_morph_html(fb: str, fr: str, underlay_b64: str, t: float) -> str:
         tag_sz = 28 + (20 - 28) * e
         desc_op = max(0.0, 1.0 - e * 2.2)
         pad_l = 52 + (24 - 52) * e
-        border_w = 8
+        pad_r = 56 + (36 - 56) * e
+        bar_w = 10 + (8 - 10) * e
+        bar_inset_x = 24 + (16 - 24) * e
+        bar_inset_y = 26 + (18 - 26) * e
         boxes_html.append(f"""
         <div style="
           position:absolute; left:{x:.1f}px; top:{y:.1f}px; width:{w:.1f}px; height:{h:.1f}px;
-          background:#ffffff; border:2px solid #d5d3cd; border-right:{border_w}px solid {col};
-          border-radius:14px; padding:18px 36px 18px {pad_l:.1f}px;
+          background:#ffffff; border:2px solid #d5d3cd;
+          border-radius:14px; padding:18px {pad_r:.1f}px 18px {pad_l:.1f}px;
           display:flex; flex-direction:column; justify-content:center;
           box-shadow:0 10px 26px rgba(22,25,28,{0.07*(1-e)+0.03:.3f});
           overflow:hidden;
         ">
+          <div style="
+            position:absolute; right:{bar_inset_x:.1f}px; top:{bar_inset_y:.1f}px; bottom:{bar_inset_y:.1f}px;
+            width:{bar_w:.1f}px; border-radius:999px; background:{col};
+          "></div>
           <div style="font-family:'SNBold'; font-size:{tag_sz:.1f}px; letter-spacing:2px; color:{col}; margin-bottom:{6*(1-e)+2:.1f}px;">
             ACT {num} &bull; {tag}
           </div>
@@ -234,14 +241,19 @@ def build_top_bar_html(fb: str, fr: str, active_step: int) -> str:
         t_col = "#62D84E" if is_active else "#788088"
         m_col = "#ffffff" if is_active else "#475569"
         b_col = "#62D84E" if is_active else "#d5d3cd"
+        bar_col = "#62D84E" if is_active else col
         boxes.append(f"""
         <div style="
           position:absolute; left:{x}px; top:{y}px; width:{w}px; height:{h}px;
-          background:{bg}; border:2px solid {b_col}; border-right:8px solid {b_col if is_active else col};
-          border-radius:12px; padding:14px 22px;
+          background:{bg}; border:2px solid {b_col};
+          border-radius:12px; padding:14px 38px 14px 22px;
           display:flex; flex-direction:column; justify-content:center;
           opacity:{1.0 if is_active else 0.72};
         ">
+          <div style="
+            position:absolute; right:16px; top:18px; bottom:18px;
+            width:8px; border-radius:999px; background:{bar_col};
+          "></div>
           <div style="font-family:'SNBold'; font-size:20px; letter-spacing:2px; color:{t_col}; margin-bottom:4px;">
             ACT {num} &bull; {tag}
           </div>
@@ -432,9 +444,14 @@ def build_outro_html(fb: str, fr: str, logo_b64: str) -> str:
   }}
   .stats .dot {{ color: #62D84E; margin: 0 22px; }}
   .cta {{
-    background: #032D42; color: #ffffff; border-bottom: 10px solid #62D84E;
-    border-radius: 14px; padding: 34px 68px; text-align: center; z-index: 2;
+    position: relative;
+    background: #032D42; color: #ffffff; border: 2px solid rgba(98, 216, 78, 0.35);
+    border-radius: 16px; padding: 34px 72px 46px; text-align: center; z-index: 2;
     box-shadow: 0 18px 36px rgba(3, 45, 66, 0.18);
+  }}
+  .cta-bar {{
+    position: absolute; left: 36px; right: 36px; bottom: 16px;
+    height: 9px; border-radius: 999px; background: #62D84E;
   }}
   .cta-main {{
     font-family: 'SNBold'; font-size: 62px; color: #ffffff; letter-spacing: -0.5px;
@@ -456,6 +473,7 @@ def build_outro_html(fb: str, fr: str, logo_b64: str) -> str:
   <div class="cta">
     <div class="cta-main">Repo in comments</div>
     <div class="cta-sub">Rust + wasm-pack + ServiceNow Lux (AIUX) + Fluent</div>
+    <div class="cta-bar"></div>
   </div>
 </body>
 </html>"""
