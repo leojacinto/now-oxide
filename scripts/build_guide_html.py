@@ -137,10 +137,6 @@ def main() -> None:
         <li><strong>In the browser on every interaction:</strong> whenever a user toggles <strong>Approve</strong> or <strong>Defer</strong> on a live <code>change_request</code> or adjusts the on-call headcount slider.</li>
       </ul>
 
-      <div class="note">
-        <p><strong>Note on scope:</strong> This companion page is public and self-contained. All screenshots and SVG animations are embedded inline so they render cleanly without logging in.</p>
-      </div>
-
       <h2 id="why-rust">2. Why Rust/WASM for Monte Carlo Change and SLA Impact?</h2>
       <p>Out-of-the-box ServiceNow reports look backward at incidents and breaches that already happened. Before a Change Advisory Board (CAB) approves a weekend window, teams often want a forward-looking probability: <em>if these 10 specific changes go ahead with the current incident backlog and on-call headcount, what are the odds of breaching P1, P2, and P3 SLAs?</em></p>
       <ul>
