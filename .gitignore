@@ -19,10 +19,8 @@ rust/target/
 rust/pkg/
 rust/pkg-mc/
 
-# Heavy / intermediate promo render artifacts
-promo/build/
-promo/live_shots/
-promo/*.mp4
+# Local promo scripts, artwork studies, and video renders
+promo/
 
 # Local shelved v1 archive
 archive/
